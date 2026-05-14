@@ -1,0 +1,17 @@
+# Environments
+asl_env/
+__pycache__/
+*.pyc
+
+# Data (avoid pushing large/raw datasets)
+data_raw/
+data_processed/*.csv
+!data_processed/splits/
+
+# Frontend dependencies
+frontend/node_modules/
+frontend/dist/
+
+# OS Files
+.DS_Store
+Thumbs.db

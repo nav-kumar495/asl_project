@@ -119,7 +119,7 @@ models_and_grids["SVM"] = {
     }
 }
 
-# Random Forest (BEST balance for ASL)
+# Random Forest 
 models_and_grids["RandomForest"] = {
     "model": RandomForestClassifier(
         n_estimators=100,

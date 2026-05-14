@@ -2,15 +2,19 @@ import cv2
 import numpy as np
 import joblib
 import time
-import mediapipe as mp
 import pyttsx3
 import threading
 from pathlib import Path
 
 # =========================================================
+# SAFE MEDIAPIPE IMPORT (NO TENSORFLOW LOAD)
+# =========================================================
+from mediapipe.python.solutions import hands as mp_hands
+from mediapipe.python.solutions import drawing_utils as mp_draw
+
+# =========================================================
 # PATHS
 # =========================================================
-
 BASE_DIR = Path(__file__).resolve().parents[1]
 MODEL_PATH = BASE_DIR / "models" / "best_model.pkl"
 WORD_LIST_PATH = BASE_DIR / "data" / "words.txt"
@@ -18,16 +22,14 @@ WORD_LIST_PATH = BASE_DIR / "data" / "words.txt"
 # =========================================================
 # LOAD MODEL
 # =========================================================
-
 model = joblib.load(MODEL_PATH)
-print("Model loaded successfully.")
+print("✅ Model loaded successfully.")
 
 # =========================================================
 # LOAD WORD LIST
 # =========================================================
-
 with open(WORD_LIST_PATH, "r") as f:
-    WORDS = [w.strip().upper() for w in f.readlines() if w.strip()]
+    WORDS = [w.strip().upper() for w in f if w.strip()]
 
 MAX_SUGGESTIONS = 3
 
@@ -38,9 +40,8 @@ def get_suggestions(prefix):
     return [w for w in WORDS if w.startswith(prefix)][:MAX_SUGGESTIONS]
 
 # =========================================================
-# TEXT TO SPEECH (THREAD SAFE)
+# TEXT TO SPEECH
 # =========================================================
-
 tts_lock = threading.Lock()
 
 def speak_async(text):
@@ -58,12 +59,8 @@ def speak_async(text):
     threading.Thread(target=_speak, daemon=True).start()
 
 # =========================================================
-# MEDIAPIPE
+# MEDIAPIPE SETUP
 # =========================================================
-
-mp_hands = mp.solutions.hands
-mp_draw = mp.solutions.drawing_utils
-
 hands = mp_hands.Hands(
     static_image_mode=False,
     max_num_hands=1,
@@ -74,9 +71,8 @@ hands = mp_hands.Hands(
 # =========================================================
 # NORMALIZATION
 # =========================================================
-
 def normalize_landmarks(landmarks):
-    wrist = landmarks[0].copy()
+    wrist = landmarks[0]
     rel = landmarks - wrist
     max_dist = np.linalg.norm(rel, axis=1).max() or 1.0
     return (rel / max_dist).flatten()
@@ -84,7 +80,6 @@ def normalize_landmarks(landmarks):
 # =========================================================
 # ROI + STABILITY
 # =========================================================
-
 BOX_X1, BOX_Y1 = 200, 100
 BOX_X2, BOX_Y2 = 450, 350
 
@@ -98,7 +93,6 @@ last_accept_time = 0
 # =========================================================
 # TEXT BUFFER
 # =========================================================
-
 text_buffer = ""
 predicted_letter = ""
 
@@ -108,14 +102,12 @@ suggestion_boxes = []
 # =========================================================
 # BUTTONS
 # =========================================================
-
 SPEAK_BTN = (480, 150, 630, 190)
 CLEAR_BTN = (480, 200, 630, 240)
 
 # =========================================================
 # MOUSE HANDLER
 # =========================================================
-
 def mouse_callback(event, x, y, flags, param):
     global text_buffer
 
@@ -142,7 +134,6 @@ cv2.setMouseCallback("ASL Sentence Keyboard", mouse_callback)
 # =========================================================
 # WEBCAM LOOP
 # =========================================================
-
 cap = cv2.VideoCapture(0)
 
 while True:
@@ -207,7 +198,6 @@ while True:
             mp_draw.draw_landmarks(frame, hand_landmarks, mp_hands.HAND_CONNECTIONS)
 
     # AUTOCOMPLETE
-
     last_word = text_buffer.split(" ")[-1]
     suggestions = get_suggestions(last_word)
 
@@ -230,7 +220,6 @@ while True:
                     cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
 
     # UI
-
     cv2.rectangle(frame, (0, 0), (640, 140), (0, 0, 0), -1)
 
     cv2.putText(frame, f"Letter: {predicted_letter}", (10, 40),

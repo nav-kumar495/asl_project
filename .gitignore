@@ -2,13 +2,16 @@
 asl_env/
 __pycache__/
 *.pyc
+.env
+.env.local
+frontend/.env.local
 
 # Data (avoid pushing large/raw datasets)
 data_raw/
 data_processed/*.csv
 !data_processed/splits/
 
-# Frontend dependencies
+# Frontend dependencies & builds
 frontend/node_modules/
 frontend/dist/
 

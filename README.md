@@ -1,227 +1,165 @@
-# 🤟 ASL Fingerspelling Recognition System
+# GestureText AI — Real-Time American Sign Language Fingerspelling to Text
 
-<div align="center">
+GestureText AI is a real-time accessibility web platform that converts American Sign Language (ASL) fingerspelling into readable text, prefix word suggestions, and spoken audio. It combines local in-browser 21-point 3D hand landmark extraction (MediaPipe Hands) with a calibrated scikit-learn Support Vector Machine (SVM) served over FastAPI and WebSockets.
 
-![Python](https://img.shields.io/badge/Python-3.10-blue?style=for-the-badge&logo=python&logoColor=white)
-![OpenCV](https://img.shields.io/badge/OpenCV-4.x-green?style=for-the-badge&logo=opencv&logoColor=white)
-![MediaPipe](https://img.shields.io/badge/MediaPipe-Hands-orange?style=for-the-badge&logo=google&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
-![Accuracy](https://img.shields.io/badge/Test%20Accuracy-99.4%25-brightgreen?style=for-the-badge)
-
-**Real-time American Sign Language (ASL) fingerspelling recognition using hand landmark detection and classical machine learning.**
-
-</div>
+![GestureText AI Homepage](docs/screenshots/homepage.png)
 
 ---
 
-## 📋 Table of Contents
+## Table of Contents
 
-- [About the Project](#-about-the-project)
-- [Features](#-features)
-- [Demo](#-demo)
-- [Tech Stack](#-tech-stack)
-- [Project Structure](#-project-structure)
-- [ML Pipeline](#-ml-pipeline)
-- [Model Performance](#-model-performance)
-- [Getting Started](#-getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Running the Pipeline](#running-the-pipeline)
-- [Usage](#-usage)
-- [Keyboard Controls](#keyboard-controls)
-- [License](#-license)
-
----
-
-## 📖 About the Project
-
-This project builds a **real-time ASL fingerspelling recognition system** that allows users to type text using American Sign Language hand gestures captured via a webcam. It recognises all **26 letters (A–Z)**, plus special gestures for **space** and **delete**.
-
-The system extracts **3D hand landmark coordinates** using Google's MediaPipe, normalises them to be scale/position invariant, and classifies them with a trained **SVM pipeline** achieving **99.4% accuracy** on the test set.
-
-> ✅ No deep learning required — fast, lightweight, and runs in real-time on a standard CPU.
+1. [Overview](#overview)
+2. [Features](#features)
+3. [Technology Stack](#technology-stack)
+4. [System Architecture](#system-architecture)
+5. [Recognition Pipeline](#recognition-pipeline)
+6. [Project Structure](#project-structure)
+7. [Installation & Setup](#installation--setup)
+8. [Running the Application](#running-the-application)
+9. [Supported Classes](#supported-classes)
+10. [Application Screenshots](#application-screenshots)
+11. [Model Performance](#model-performance)
+12. [Limitations](#limitations)
+13. [Future Improvements](#future-improvements)
+14. [License](#license)
 
 ---
 
-## ✨ Features
+## Overview
 
-- 🖐️ **Real-time hand detection** via MediaPipe Hands
-- 🔤 **26 ASL letters + space + delete** gesture support
-- 🧠 **SVM classifier** (best of 5 compared models) with 99.4% test accuracy
-- ⌨️ **On-screen sentence builder** — spell words letter by letter
-- 💡 **Word autocomplete** suggestions based on current prefix
-- 🔊 **Text-to-speech** output using `pyttsx3`
-- 🖱️ Clickable **SPEAK** and **CLEAR** UI buttons
-- 📦 Fully trained models saved as `.pkl` files — no retraining needed to run
+GestureText AI bridges visual fingerspelling and everyday digital communication through a clean, expressive, scroll-driven interface paired with a sub-2 ms calibrated machine learning pipeline:
+
+- **GSAP + ScrollTrigger Interactive Journey**: A minimal white canvas punctuated by tactile 3D hand-gesture sculptures, a 3-layer tilted hero stage that straightens and expands edge-to-edge on scroll, pinned live model analytics, a horizontal sliding highlight window (`landmarks → recognition → understanding`), staggered `01 / 02 / 03` pipeline cards, oversized verified metrics (`28` classes, `21` 3D keypoints, `99.44%` test accuracy), and a live FastAPI `POST /api/predict` sequence verifier (`HELLO`).
+- **Privacy-First Local Vision**: Webcam video never leaves your browser tab. MediaPipe Hands runs locally via WebAssembly and transmits only 21 numeric `(x, y, z)` landmark coordinates over the local WebSocket.
+- **Verified Machine Learning Only**: Every accuracy figure, per-class F1 score, confidence readout, top-3 candidate list, and latency measurement comes directly from `models/best_model.pkl` (`StandardScaler` + RBF `SVC(C=10, probability=True)`) and the stratified 9,316-sample test split.
 
 ---
 
-## 🎬 Demo
+## Features
 
-> Place your hand inside the **blue bounding box** on screen.  
-> Hold a sign still for ~10 frames → the letter is added to your sentence.
-
-| Feature | Description |
-|---------|-------------|
-| Letter detection | Stable for 10 frames before accepting |
-| Cooldown | 1.2 seconds between accepted letters |
-| Autocomplete | Shows up to 3 matching word suggestions |
-| Speech | Click **SPEAK** or press the button to read sentence aloud |
+- **Split-Screen Recognition Workspace**: Dedicated dark camera viewport with 4-corner hand framing reticle, MediaPipe 21-point landmark overlay toggle, camera device selector, mirror toggle, live FPS & inference latency telemetry, and inline confidence/hold-stability threshold controls.
+- **Calibrated SVM & Temporal Smoothing**: Rolling probability-vector averaging across frames, configurable confidence threshold, consecutive hold-frame stability check, cooldown debouncing, and automatic `no_hand` buffer reset to prevent flickering or duplicate letters.
+- **Live Sentence Composition, Autocomplete, TTS & Export**: Accumulate recognized letters plus `space` and `del` control gestures, click real-time prefix word suggestions from a 1,358-word dictionary (`GET /suggestions`), listen via the Web Speech API (with voice & rate controls), copy to clipboard, or download `.txt` transcripts.
+- **Interactive 28-Class Sign Atlas (`Learn Signs`)**: Keyboard-style selector (`A–Z`, `SPACE`, `DEL`) featuring genuine cropped dataset captures, exact 21-point MediaPipe overlays, wrist-relative 3D coordinate grid view, positioning instructions, per-class test precision/F1 metrics, and local practice tracking.
+- **Recognition History**: Persistent local session archive storing transcripts, timestamps, durations, prediction counts, and average confidence in `localStorage`, with Reopen, Copy, Export `.txt`, and Delete actions.
+- **Settings & Themes**: Camera device selection, landmark & reticle toggles, confidence threshold & hold-frame sliders, speech output controls, and Light / Dark / System theme support.
+- **Standalone OpenCV Desktop App**: Preserves `scripts/realtime_asl_svm.py` for native desktop webcam execution with OpenCV, MediaPipe Python, and `pyttsx3`.
 
 ---
 
-## 🛠️ Tech Stack
+## Technology Stack
 
-| Category | Library / Tool |
-|----------|----------------|
-| Hand Landmark Extraction | `mediapipe` |
-| Real-time Video | `opencv-python` |
-| ML Models | `scikit-learn` (SVM, KNN, RF, LR, LDA) |
-| Numerical Features | `numpy`, `pandas` |
-| Model Serialisation | `joblib` |
-| Text-to-Speech | `pyttsx3` |
-| Language | Python 3.10 |
+| Layer | Technologies |
+|---|---|
+| **Frontend** | Vite 8, Modular ES Components, GSAP 3 (`ScrollTrigger`), Plus Jakarta Sans / Inter / JetBrains Mono, Web Speech API, `@mediapipe/hands` |
+| **Backend API** | Python 3.10+, FastAPI, Uvicorn, WebSockets, Pydantic |
+| **Machine Learning** | scikit-learn (`StandardScaler` + RBF `SVC` with `probability=True`), NumPy, joblib |
+| **Desktop & Training** | OpenCV (`opencv-python`), MediaPipe (`mediapipe`), pandas, `pyttsx3` |
 
 ---
 
-## 📁 Project Structure
+## System Architecture
 
+```text
++-------------------------------------------------------------------+
+|                        Browser (Vite Web App)                     |
+|  WebRTC Webcam -> MediaPipe Hands JS -> 21 3D Landmarks (x,y,z)   |
+|  Routes: Home (GSAP Story) | Workspace | Learn Signs | History    |
++------------------------------+------------------------------------+
+                               |
+                WebSocket (/ws/predict) + REST (/api/*, /suggestions)
+                               |
+                               v
++-------------------------------------------------------------------+
+|                     FastAPI Backend (server.py)                   |
+|  1. Wrist-relative translation & max-norm scaling (63 features)   |
+|  2. StandardScaler + RBF SVC (models/best_model.pkl)              |
+|  3. Rolling probability smoothing & confidence threshold check    |
+|  4. 1,358-word prefix autocomplete & model telemetry endpoints    |
++-------------------------------------------------------------------+
 ```
+
+---
+
+## Recognition Pipeline
+
+1. **Webcam Capture**: Browser WebRTC captures RGB frames at up to 30 FPS (`640×480` ideal).
+2. **Hand Detection**: MediaPipe Hands isolates the dominant signing hand (`maxNumHands=1`).
+3. **21 Anatomical Landmarks**: Extracts 21 3D coordinates `(x, y, z)` from wrist (`0`) through each finger tip (`4, 8, 12, 16, 20`).
+4. **Coordinate Normalization**: Subtracts the wrist origin (`landmarks - wrist`) and divides by the maximum Euclidean joint distance to form 63 translation- and scale-invariant spatial features.
+5. **Calibrated SVM Classification**: `models/best_model.pkl` (`StandardScaler` → RBF `SVC(C=10, probability=True)`) computes calibrated probabilities across all 28 classes (~1.2 ms CPU inference).
+6. **Temporal Smoothing & Text Output**: Rolling probability averaging + consecutive hold-frame verification + acceptance cooldown convert steady gestures into clean words and spoken sentences.
+
+---
+
+## Project Structure
+
+```text
 asl_project/
-│
 ├── data/
-│   └── words.txt                          # Word list for autocomplete
-│
-├── data_raw/                              # Raw image dataset (not tracked in git)
-│
+│   └── words.txt                              # 1,358-word autocomplete vocabulary
 ├── data_processed/
-│   ├── dataset.csv                        # Extracted hand landmark features
-│   ├── dataset_cleaned.csv                # After outlier removal
-│   └── splits/
-│       ├── train.csv                      # 75% training split
-│       ├── val.csv                        # 10% validation split
-│       └── test.csv                       # 15% test split
-│
+│   └── splits/                                # Stratified train/val/test CSV splits
+├── docs/
+│   └── screenshots/                           # Genuine running application screenshots
+├── frontend/
+│   ├── index.html                             # Fonts & MediaPipe Hands JS scripts
+│   ├── package.json                           # Vite 8 & GSAP 3 dependencies
+│   ├── public/
+│   │   ├── favicon.svg                        # Brand icon
+│   │   ├── images/                            # Custom 3D sculptural WebP illustrations
+│   │   └── signs/                             # 28 genuine cropped dataset sign photos
+│   └── src/
+│       ├── main.js                            # Hash SPA router & anchor scroll handler
+│       ├── components/
+│       │   ├── BrandLogo.js                   # Lowercase wordmark & gesture smile curve
+│       │   ├── Navbar.js                      # Minimal horizontal pill navbar
+│       │   ├── Footer.js                      # Minimal horizontal footer
+│       │   ├── LandmarkCanvas.js              # 21-point SVG & 3D grid renderer
+│       │   ├── Toast.js                       # Toast notification helper
+│       │   ├── icons.js                       # Crisp inline SVG icon set
+│       │   └── home/                          # Modular homepage sections
+│       │       ├── HeroSection.js             # Centered hero + 3-layer tilted 3D stage
+│       │       ├── AnalyticsSection.js        # Pinned 3-phase accuracy & latency cards
+│       │       ├── HighlightWordSection.js    # Scroll-scrubbed yellow word track
+│       │       ├── NumberedCardsSection.js    # Staggered 01 / 02 / 03 colorful cards
+│       │       ├── OversizedStatsSection.js   # Statement, 28 / 21 / 99.44% & live SVM test
+│       │       ├── FaqSection.js              # Minimal expandable FAQ list
+│       │       ├── FinalCtaSection.js         # Periwinkle 3D illustrated CTA banner
+│       │       └── Illustrations3D.js         # Custom 3D bevelled SVG sculptures
+│       ├── data/                              # aslSigns.js + 28-class signLandmarks.json
+│       ├── pages/                             # HomePage, WorkspacePage, LearnPage, HistoryPage, SettingsPage
+│       ├── services/                          # api.js, recognition.js (WS), tts.js
+│       ├── state/                             # store.js (settings, history, practiced signs)
+│       ├── styles/                            # tokens.css, base.css, pages.css
+│       └── utils/                             # scrollStory.js (GSAP + ScrollTrigger choreography)
 ├── models/
-│   ├── best_model.pkl                     # Saved best model (SVM pipeline)
-│   ├── scaler_and_model_pipeline.pkl      # Full scaler + classifier pipeline
-│   ├── label_encoder.pkl                  # LabelEncoder for class mapping
-│   ├── results_summary.csv                # Val/test metrics for all models
-│   ├── best_model_test_report.txt         # Per-class classification report
-│   ├── feature_importance_RandomForest.csv
-│   └── training_metadata.json             # Best model name + val F1
-│
+│   ├── best_model.pkl                         # Trained StandardScaler + RBF SVC pipeline
+│   ├── best_model_test_report.txt             # Per-class test precision/recall/F1 report
+│   ├── label_encoder.pkl                      # 28-class label encoder
+│   ├── results_summary.csv                    # 5-model benchmark comparison
+│   └── training_metadata.json                 # Training metadata
 ├── scripts/
-│   ├── claning.py                         # Phase 1 – Data cleaning & outlier removal
-│   ├── create_splits.py                   # Phase 2 – Train/val/test split generation
-│   ├── train_models.py                    # Phase 3 – Model training & evaluation
-│   ├── realtime_asl_svm.py                # Phase 4 – Live webcam inference system
-│   └── test.py                            # Quick dataset inspection utility
-│
+│   ├── claning.py                             # Dataset cleaning & IQR outlier filtering
+│   ├── create_splits.py                       # Stratified 75/10/15 split generator
+│   ├── train_models.py                        # 5-model GridSearchCV training pipeline
+│   └── realtime_asl_svm.py                    # Standalone OpenCV desktop inference app
+├── requirements.txt
+├── server.py                                  # FastAPI REST + WebSocket inference server
 └── README.md
 ```
 
 ---
 
-## 🔬 ML Pipeline
-
-The project follows a 4-phase pipeline:
-
-```
-Raw Images
-    │
-    ▼
-[Phase 0] Feature Extraction
-    MediaPipe Hands → 21 landmarks × (x, y, z) = 63 features per image
-    Normalised: wrist-relative + max-distance scaling
-    Output → data_processed/dataset.csv
-    │
-    ▼
-[Phase 1] Data Cleaning  (scripts/claning.py)
-    • Remove duplicates
-    • Fill missing values (mean for numeric, mode for categorical)
-    • IQR-based outlier detection & removal
-    Output → data_processed/dataset_cleaned.csv
-    │
-    ▼
-[Phase 2] Train/Val/Test Split  (scripts/create_splits.py)
-    • Stratified split: 75% train / 10% val / 15% test
-    • Rare class removal (< 2 samples)
-    Output → data_processed/splits/{train,val,test}.csv
-    │
-    ▼
-[Phase 3] Model Training  (scripts/train_models.py)
-    • Models: KNN, SVM (RBF), Random Forest, Logistic Regression, LDA
-    • GridSearchCV with 3-fold CV for hyperparameter tuning
-    • StandardScaler inside sklearn Pipeline
-    • Best model selected by validation F1
-    Output → models/best_model.pkl, results_summary.csv
-    │
-    ▼
-[Phase 4] Real-time Inference  (scripts/realtime_asl_svm.py)
-    • Live webcam feed via OpenCV
-    • MediaPipe hand detection → feature extraction → SVM prediction
-    • Stability filter (10 consecutive frames) + cooldown (1.2s)
-    • On-screen sentence builder + autocomplete + TTS
-```
-
----
-
-## 📊 Model Performance
-
-All 5 models were trained and evaluated on the same stratified splits (9316 test samples, 28 classes: A–Z + space + del).
-
-| Model | Val F1 | Test Accuracy | Test F1 | Train Time |
-|-------|--------|---------------|---------|------------|
-| **SVM (RBF)** ✅ | **99.48%** | **99.44%** | **99.44%** | 44.8s |
-| Random Forest | 99.13% | 98.95% | 98.95% | 53.5s |
-| KNN | 99.05% | 98.84% | 98.84% | 8.1s |
-| Logistic Regression | 98.81% | 98.59% | 98.59% | 315s |
-| LDA | 96.89% | 96.77% | 96.78% | 0.4s |
-
-> **Winner: SVM** with `C=10`, `gamma='scale'` — best balance of accuracy and inference speed (~8.9ms per prediction).
-
-### Per-class Test Report (SVM)
-
-```
-              precision    recall  f1-score   support
-           A       0.99      0.99      0.99       322
-           B       1.00      1.00      1.00       327
-           C       1.00      1.00      1.00       286
-           D       0.99      1.00      1.00       360
-           E       0.99      0.99      0.99       341
-           F       1.00      1.00      1.00       425
-           ...
-           M       0.95      0.99      0.97       211   ← hardest class
-           N       0.98      0.95      0.97       176
-           ...
-         del       1.00      1.00      1.00       240
-       space       0.98      0.99      0.99       218
-
-    accuracy                           0.99      9316
-   macro avg       0.99      0.99      0.99      9316
-weighted avg       0.99      0.99      0.99      9316
-```
-
----
-
-## 🚀 Getting Started
+## Installation & Setup
 
 ### Prerequisites
+- **Python 3.10+**
+- **Node.js 18+** and **npm**
+- Modern browser (Chrome, Edge, Firefox) with webcam access for live recognition
 
-- Python **3.10** (required — MediaPipe has strict version requirements)
-- A webcam
-- Windows / Linux / macOS
+### 1. Python environment & backend dependencies
 
-### Installation
-
-**1. Clone the repository**
-```bash
-git clone https://github.com/your-username/asl_project.git
-cd asl_project
-```
-
-**2. Create and activate a virtual environment**
 ```bash
 # Windows
 py -3.10 -m venv asl_env
@@ -230,78 +168,124 @@ asl_env\Scripts\activate
 # macOS / Linux
 python3.10 -m venv asl_env
 source asl_env/bin/activate
+
+pip install -r requirements.txt
 ```
 
-**3. Install dependencies**
+### 2. Frontend dependencies
+
 ```bash
-pip install opencv-python mediapipe scikit-learn numpy pandas joblib pyttsx3
+cd frontend
+npm install
+cd ..
 ```
+
+*(The pre-trained classifier `models/best_model.pkl` and `data/words.txt` are included in the repository.)*
 
 ---
 
-### Running the Pipeline
+## Running the Application
 
-> ⚠️ The trained model (`models/best_model.pkl`) is already included — you can skip straight to **Step 4** to run the live system.
+Open two terminals in the project root:
 
-**Step 1 — Clean the raw dataset**
+**Terminal 1 — FastAPI ML Backend:**
+
 ```bash
-py -3.10 scripts/claning.py
+# Windows
+.\asl_env\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8000
+
+# macOS / Linux
+uvicorn server:app --host 127.0.0.1 --port 8000
 ```
 
-**Step 2 — Create train/val/test splits**
+**Terminal 2 — Vite Frontend:**
+
 ```bash
-py -3.10 scripts/create_splits.py
+npm --prefix frontend run dev
 ```
 
-**Step 3 — Train all models and select best**
-```bash
-py -3.10 scripts/train_models.py
-```
-
-**Step 4 — Launch real-time ASL recognition** ✅
-```bash
-py -3.10 scripts/realtime_asl_svm.py
-```
+Open **http://localhost:5173** in your browser.
 
 ---
 
-## 🎮 Usage
+## Supported Classes
 
-Once `realtime_asl_svm.py` is running:
+`models/best_model.pkl` recognizes **28 static ASL fingerspelling classes**:
 
-1. A window titled **"ASL Sentence Keyboard"** will open
-2. Position your hand inside the **blue rectangle** on screen
-3. Hold any ASL letter sign — it will be detected after **10 stable frames**
-4. The recognised letter is added to the sentence at the top
-
-### Keyboard Controls
-
-| Action | How |
-|--------|-----|
-| Add letter | Hold sign steady inside the box |
-| Add space | Use the ASL **"space"** gesture |
-| Delete last character | Use the ASL **"del"** gesture |
-| Autocomplete a word | Click a yellow suggestion box |
-| Read sentence aloud | Click the **green SPEAK button** |
-| Clear sentence | Click the **red CLEAR button** |
-| Quit | Press **`Q`** |
+- **Alphabet (26)**: `A` through `Z`
+- **Control Gestures (2)**: `space` (append word space) and `del` (delete last character)
 
 ---
 
-## 📌 Notes
+## Application Screenshots
 
-- `data_raw/` and large `.csv` files in `data_processed/` are excluded from git (add to `.gitignore`)
-- The `asl_env/` virtual environment folder should also be excluded
-- `models/best_model.pkl` (~3.3 MB) is the only file needed to run the real-time system
+All screenshots below were captured directly from the running GestureText AI application connected to the live FastAPI SVM backend.
+
+### Homepage — Centered Hero & Tilted 3D Landmark Stage
+![GestureText AI Homepage](docs/screenshots/homepage.png)
+
+### Homepage — Scroll-Expanded 3D Hero Stage & Adaptive Navbar
+![Expanded 3D Hero Stage](docs/screenshots/hero-3d-stage.png)
+
+### Homepage — Pinned Recognition Accuracy & Performance Analytics
+![Recognition Accuracy and Performance](docs/screenshots/analytics-performance.png)
+
+### Homepage — Numbered 01 / 02 / 03 Pipeline Compositions
+![Numbered Pipeline Cards](docs/screenshots/numbered-pipeline.png)
+
+### Homepage — Oversized Verified Statistics (28 Classes · 21 Keypoints · 99.44% Accuracy)
+![Oversized Verified Statistics](docs/screenshots/oversized-statistics.png)
+
+### Homepage — Final Illustrated CTA & Minimal Footer
+![Final CTA and Footer](docs/screenshots/final-cta.png)
+
+### Recognition Workspace — Live Studio & WebSocket Telemetry
+![Recognition Workspace](docs/screenshots/recognition-workspace.png)
+
+### Recognition Workspace — Live Text Output & Prefix Autocomplete
+![Recognized Text Output](docs/screenshots/recognized-text-output.png)
+
+### Learn Signs — Interactive 28-Class Sign Atlas
+![Interactive Sign Atlas](docs/screenshots/learn-signs.png)
+
+### Recognition History — Saved Session Archive
+![Recognition History](docs/screenshots/recognition-history.png)
+
+### Settings
+![Settings](docs/screenshots/settings.png)
 
 ---
 
-## 📄 License
+## Model Performance
 
-This project is open-source and available under the [MIT License](LICENSE).
+Evaluated on the stratified held-out test split (**9,316 samples**, 28 classes) from `models/results_summary.csv`:
+
+| Classifier | Val F1 | Test Accuracy | Test F1 | Train Time | Batch Pred Time |
+|---|---:|---:|---:|---:|---:|
+| **SVM (RBF, C=10)** *(Active)* | **99.48%** | **99.44%** | **99.44%** | 44.83s | 8.87 ms |
+| Random Forest | 99.13% | 98.95% | 98.95% | 53.46s | 29.66 ms |
+| KNN | 99.05% | 98.84% | 98.84% | 8.12s | 32.11 ms |
+| Logistic Regression | 98.81% | 98.59% | 98.59% | 314.90s | 0.18 ms |
+| LDA | 96.90% | 96.77% | 96.78% | 0.39s | 0.16 ms |
 
 ---
 
-<div align="center">
-Made with ❤️ | ASL Fingerspelling Recognition · Python 3.10 · MediaPipe · scikit-learn
-</div>
+## Limitations
+
+- **Static Fingerspelling Scope**: Classifies static single-hand ASL poses (`A`–`Z`, `space`, `del`) rather than continuous multi-word dynamic ASL grammar. Letters `J` and `Z` are recognized from static dataset hand orientations rather than motion trajectories.
+- **Lighting & Framing**: Backlit scenes or partially occluded fingers can reduce MediaPipe landmark stability.
+- **CDN Runtime Scripts**: Browser MediaPipe Hands assets load from `cdn.jsdelivr.net`.
+
+---
+
+## Future Improvements
+
+- Temporal sequence modeling (LSTM / Transformer over multi-frame landmark trajectories) for motion-based signs and continuous word phrases.
+- Self-hosted MediaPipe WASM bundles for 100% offline browser operation.
+- Optional cloud sync for cross-device recognition history.
+
+---
+
+## License
+
+MIT License.

@@ -1,23 +1,23 @@
 const FAQ_DATA = [
   {
-    q: 'What is the exact recognition scope of GestureText AI?',
-    a: 'GestureText AI classifies 28 static single-hand ASL fingerspelling classes stored in models/best_model.pkl: letters A–Z plus space and del control gestures. Letters J and Z are classified from static dataset hand orientations rather than motion trajectories, and continuous multi-word ASL grammar is outside the current model scope.',
+    q: 'What is the exact recognition scope and limitation of GestureText AI?',
+    a: 'GestureText AI classifies 28 static single-hand ASL fingerspelling classes stored in models/best_model.pkl: letters A–Z plus space and del control gestures. Letters J and Z are classified from static dataset hand orientations rather than motion trajectories, and continuous multi-word ASL grammar or two-handed phrases are outside the current static model scope.',
   },
   {
-    q: 'How was the dataset split and how was the winning classifier selected?',
-    a: 'After cleaning and IQR filtering, 62,105 landmark samples were split using stratified random sampling (random_state=42) into 46,578 train (75%), 6,211 validation (10%), and 9,316 test (15%) rows. GridSearchCV benchmarked five StandardScaler pipelines: RBF SVM (99.44% test accuracy, C=10), Random Forest (98.95%), KNN (98.84%), Logistic Regression (98.59%), and LDA (96.77%).',
+    q: 'How was the landmark dataset cleaned, split, and benchmarked?',
+    a: 'scripts/claning.py removes duplicate rows and IQR numerical outliers before scripts/create_splits.py builds stratified 75/10/15 splits (random_state=42) totaling 62,105 samples: 46,578 train, 6,211 validation, and 9,316 test. scripts/train_models.py then benchmarks five StandardScaler pipelines via GridSearchCV—selecting RBF SVM (C=10, 99.44% test accuracy, 99.48% val F1) over Random Forest (98.95%), KNN (98.84%), Logistic Regression (98.59%), and LDA (96.77%).',
   },
   {
-    q: 'Does webcam video ever leave the device during live recognition?',
-    a: 'No. WebRTC captures video inside your browser tab where MediaPipe Hands JS extracts 21 (x, y, z) landmarks locally. Only numeric coordinate vectors cross the local WebSocket (WS /ws/predict) to the FastAPI server for SVM classification.',
+    q: 'Does raw webcam video leave the user’s machine during recognition?',
+    a: 'Never. WebRTC captures video strictly inside the browser tab where MediaPipe Hands JS extracts 21 (x, y, z) coordinates locally. Only numeric landmark vectors are sent over the local WebSocket (WS /ws/predict) to FastAPI for wrist-relative normalization and SVM inference.',
   },
   {
-    q: 'How does the pipeline suppress flickering and duplicate letters?',
-    a: 'Each frame passes through backend rolling probability-vector averaging, a calibrated SVM confidence threshold, a consecutive hold-frame stability counter, a post-acceptance cooldown window, and automatic buffer resets when no hand is detected.',
+    q: 'How does the system prevent flickering predictions and duplicate characters?',
+    a: 'Predictions pass through a multi-stage filter: backend rolling probability-vector averaging smooths noisy frames, a calibrated SVM confidence threshold filters uncertain handshapes, a consecutive hold-frame counter confirms deliberate intent, a post-acceptance cooldown blocks accidental repeats, and no_hand events reset the buffer cleanly.',
   },
   {
-    q: 'Is there a standalone desktop runtime outside the browser?',
-    a: 'Yes. scripts/realtime_asl_svm.py preserves native desktop inference using OpenCV, MediaPipe Python, and pyttsx3 text-to-speech against the exact same trained model. In the browser version, MediaPipe runtime scripts currently load from cdn.jsdelivr.net.',
+    q: 'Can GestureText AI also run offline outside the browser?',
+    a: 'Yes. scripts/realtime_asl_svm.py executes the exact same trained StandardScaler + RBF SVM model natively on the desktop using OpenCV, MediaPipe Python, and pyttsx3 speech synthesis. In the web app, browser MediaPipe Hands runtime files currently load from cdn.jsdelivr.net.',
   },
 ];
 
@@ -26,7 +26,7 @@ export function renderFaqSection() {
     <section class="ref-faq-section" id="faq">
       <div class="container">
         <h2 class="ref-section-title">
-          Technical Details<br />and Common Questions
+          Technical Details<br />and Project Scope
         </h2>
 
         <div class="ref-faq-list">

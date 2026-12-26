@@ -7,11 +7,11 @@ export function renderHeroSection() {
           Real-time ASL<br />to text and speech.
         </h1>
         <p class="ref-hero-sub">
-          In-browser 21-point hand landmark tracking paired with a calibrated RBF SVM classifier across 28 static fingerspelling classes.
+          Browser-based MediaPipe 21-point hand tracking and a calibrated RBF SVM classifier translating 28 static ASL signs into live text and speech.
         </p>
         <div class="ref-hero-ctas">
           <a href="#/workspace" class="btn-ref btn-ref-purple">Launch Workspace</a>
-          <a href="#/learn" class="btn-ref btn-ref-light">Inspect 28 Classes</a>
+          <a href="#/learn" class="btn-ref btn-ref-light">Explore 28-Sign Atlas</a>
         </div>
       </div>
 
@@ -23,11 +23,11 @@ export function renderHeroSection() {
         <div class="ref-purple-portal" id="hero-purple-portal">
           <!-- Seamless 3-Act Vertical 3D Purple World (All on exact #440EAB) -->
           <div class="purple-world-track" id="purple-world-track">
-            <!-- ACT 1: Real 21-Point MediaPipe Geometry + Sculpted 3D Hand -->
+            <!-- ACT 1: Optical Hand Capture & 21-Point Landmark Extraction -->
             <div class="purple-act purple-act-1">
               <img
                 src="/images/hero-3d-stage.webp"
-                alt="Real 21-point MediaPipe normalized ASL coordinate skeleton linked to a 3D sculpted signing hand and speech output block"
+                alt="3D studio render of browser optical capture and 21-point MediaPipe anatomical hand landmark tracking"
                 width="1344"
                 height="756"
                 fetchpriority="high"
@@ -36,11 +36,11 @@ export function renderHeroSection() {
               />
             </div>
 
-            <!-- ACT 2: Isometric Spatial Feature Planes & Landmark Constellations -->
+            <!-- ACT 2: Wrist-Relative Normalization (63 Features) & RBF SVM Decision Boundary -->
             <div class="purple-act purple-act-2">
               <img
                 src="/images/hero-3d-mid.webp"
-                alt="3D dark navy isometric computer vision planes displaying glowing pink and yellow hand landmark vector constellations"
+                alt="3D smoked-glass scientific visualization of hand landmark extraction, wrist-relative 63-feature normalization, and an RBF SVM decision boundary"
                 width="1344"
                 height="756"
                 loading="eager"
@@ -49,11 +49,11 @@ export function renderHeroSection() {
               />
             </div>
 
-            <!-- ACT 3: Real-Time Inference Device -> Speech Synthesis Waveforms -->
+            <!-- ACT 3: Stabilized WebSocket Transcription & Real-Time Speech Synthesis -->
             <div class="purple-act purple-act-3">
               <img
                 src="/images/hero-3d-end.webp"
-                alt="3D orbital inference device streaming predictions into speech synthesis waveforms and readable text blocks"
+                alt="3D studio render of real-time WebSocket sentence transcription and browser speech synthesis waveforms"
                 width="1344"
                 height="756"
                 loading="eager"
@@ -75,7 +75,7 @@ export function renderHeroSection() {
           <div class="purple-hud" id="purple-hud" aria-hidden="true">
             <div class="purple-hud-badge">
               <span class="purple-hud-dot"></span>
-              <span id="purple-hud-label">01 · MediaPipe 21-Point Landmark Extraction</span>
+              <span id="purple-hud-label">01 · Browser WebRTC &amp; MediaPipe 21-Point Tracking</span>
             </div>
             <div class="purple-hud-steps">
               <span class="hud-pip active" data-hud-pip="0"></span>

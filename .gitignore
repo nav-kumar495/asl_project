@@ -15,6 +15,7 @@ data_processed/*.csv
 frontend/node_modules/
 frontend/dist/
 
-# OS Files
+# OS & Local Recordings
 .DS_Store
 Thumbs.db
+*.mp4

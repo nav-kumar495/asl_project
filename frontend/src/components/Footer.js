@@ -9,7 +9,7 @@ export function renderFooter() {
             ${renderBrandLockup({ size: 26 })}
           </a>
           <p class="footer-note">
-            GestureText AI · Real-time ASL fingerspelling via MediaPipe 21-point landmarks, FastAPI WebSockets &amp; calibrated RBF SVM (28 classes · 99.44% test accuracy).
+            GestureText AI — Real-time ASL fingerspelling recognition powered by MediaPipe 21-point landmarks, FastAPI WebSockets &amp; calibrated RBF SVM (28 classes · 99.44% test accuracy).
           </p>
         </div>
         <div class="footer-links">

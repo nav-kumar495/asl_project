@@ -14,9 +14,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 const PURPLE_HUD_LABELS = [
-  '01 · MediaPipe 21-Point Landmark Extraction',
-  '02 · 63 Wrist-Normalized Geometric Features',
-  '03 · WebSocket SVM Inference & Speech Output',
+  '01 · Browser WebRTC & MediaPipe 21-Point Tracking',
+  '02 · Wrist-Relative Normalization (63 Features) & RBF SVM',
+  '03 · Temporal Smoothing, Autocomplete & Speech Synthesis',
 ];
 
 export function initScrollStory({ onAnalyticsProgress } = {}) {
@@ -98,8 +98,8 @@ export function initScrollStory({ onAnalyticsProgress } = {}) {
           },
         });
 
-        // Beat A (0.00 -> 0.24): Headline floats up & fades; tilted deck straightens & expands to 100% of frame
-        heroTl.to(heroTop, { y: -96, scale: 0.95, opacity: 0, ease: 'power2.in', duration: 0.2 }, 0);
+        // Beat A (0.00 -> 0.24): Headline & CTAs clear cleanly before tilted deck expands to 100% of frame
+        heroTl.to(heroTop, { y: -88, scale: 0.96, opacity: 0, pointerEvents: 'none', ease: 'power2.in', duration: 0.14 }, 0);
         heroTl.to(deckYellow, { rotate: 0, y: 40, x: 0, opacity: 0, ease: 'power1.out', duration: 0.2 }, 0);
         heroTl.to(deckPink, { rotate: 0, y: 24, x: 0, opacity: 0, ease: 'power1.out', duration: 0.2 }, 0);
         heroTl.to(
@@ -165,20 +165,40 @@ export function initScrollStory({ onAnalyticsProgress } = {}) {
         }
         if (latCallout) gsap.set(latCallout, { opacity: 0, y: 8 });
 
-        // Pills gently drop in once card enters
-        gsap.fromTo(
-          tumbledPills,
-          { y: -34, opacity: 0, scale: 0.88 },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.55,
-            stagger: 0.04,
-            ease: 'back.out(1.4)',
-            scrollTrigger: { trigger: analyticsSection, start: 'top 68%', once: true },
-          }
-        );
+        // Scroll-driven physics cascade matching reference 00:07.5–00:09.0:
+        // Bottom pills land first, upper pills rain down & tumble into the pile as you scroll through Phase 0
+        const pillsTl = gsap.timeline({ paused: true });
+        const pillsBottomFirst = [...tumbledPills].reverse();
+        pillsBottomFirst.forEach((pill, i) => {
+          const rot = parseFloat(pill.getAttribute('data-rot') || '0');
+          const driftX = (i % 2 === 0 ? -1 : 1) * (10 + (i % 3) * 6);
+          pillsTl.fromTo(
+            pill,
+            {
+              y: -235,
+              x: driftX,
+              rotation: rot * 2.8,
+              opacity: 0,
+              scale: 0.92,
+            },
+            {
+              y: 0,
+              x: 0,
+              rotation: rot,
+              opacity: 1,
+              scale: 1,
+              duration: 0.55,
+              ease: 'back.out(1.25)',
+            },
+            i * 0.09
+          );
+        });
+        pillsTl.progress(0.18);
+
+        // Allow manual click on segment 0 to show settled pile
+        document.querySelector('[data-tri-seg="0"]')?.addEventListener('click', () => {
+          pillsTl.progress(1);
+        });
 
         ScrollTrigger.create({
           trigger: analyticsSection,
@@ -190,6 +210,10 @@ export function initScrollStory({ onAnalyticsProgress } = {}) {
           onUpdate: (self) => {
             const p = self.progress;
             onAnalyticsProgress?.(p);
+
+            // Scrub pill gravity cascade across Phase 0 (0.00 -> 0.28)
+            const pillProgress = Math.min(1, 0.18 + (p / 0.27) * 0.82);
+            pillsTl.progress(pillProgress);
 
             // Draw pink chart line continuously across 0 -> 1
             if (polyLen && polyLine) {

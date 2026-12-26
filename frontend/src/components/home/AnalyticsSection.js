@@ -1,23 +1,23 @@
 const SIGN_PILLS = [
-  { label: 'A–Z Alphabet', rot: -9 },
-  { label: 'del Gesture', rot: 7 },
-  { label: 'space Gesture', rot: -4 },
-  { label: '21 Keypoints', rot: 11 },
-  { label: '63 Features', rot: -3 },
-  { label: 'RBF Kernel', rot: 8 },
-  { label: 'C = 10', rot: -7 },
-  { label: '62,105 Rows', rot: 4 },
-  { label: '9,316 Test', rot: -10 },
-  { label: '1,358 Words', rot: 6 },
-  { label: 'Local MediaPipe', rot: -4 },
+  { label: '26 Letters A–Z', rot: -8 },
+  { label: 'space & del', rot: 6 },
+  { label: '62,105 Samples', rot: -4 },
+  { label: '46,578 Train', rot: 9 },
+  { label: '6,211 Val', rot: -3 },
+  { label: '9,316 Test', rot: 7 },
+  { label: '21 Landmarks', rot: -6 },
+  { label: '63 Features', rot: 4 },
+  { label: 'RBF SVC · C=10', rot: -9 },
+  { label: '1,358 Words', rot: 5 },
+  { label: 'Local WebRTC', rot: -3 },
 ];
 
 const F1_ROWS = [
-  { width: 96, val: '1.00', label: '15 Letters (B, C, F, H, V...)' },
-  { width: 88, val: '1.00', label: 'Control: del (240 rows)' },
-  { width: 78, val: '0.99', label: '9 Letters (A, D, E, I, W...)' },
-  { width: 70, val: '0.99', label: 'Control: space (218 rows)' },
-  { width: 58, val: '0.97', label: 'Compact: M & N (387 rows)' },
+  { width: 96, val: '1.00', label: '15 Perfect Classes (B–Z)' },
+  { width: 88, val: '1.00', label: 'Delete Gesture (240)' },
+  { width: 78, val: '0.99', label: '9 Core Letters (A, D–W)' },
+  { width: 70, val: '0.99', label: 'Space Gesture (218)' },
+  { width: 58, val: '0.97', label: 'Compact Fist: M & N (387)' },
 ];
 
 export const CLASSIFIER_STEPS = [
@@ -33,7 +33,7 @@ export function renderAnalyticsSection() {
     <section class="ref-analytics" id="analytics">
       <div class="container ref-analytics-pin-inner">
         <h2 class="ref-section-title">
-          Model Evaluation<br />and Live Latency
+          Dataset Benchmark<br />and Model Evaluation
         </h2>
 
         <div class="ref-analytics-grid">
@@ -46,7 +46,7 @@ export function renderAnalyticsSection() {
               <div class="ref-phase-view active" data-analytics-view="0">
                 <div class="ref-tumbled-pills">
                   ${SIGN_PILLS.map(
-                    (p) => `<span class="tumbled-pill" style="--r:${p.rot}deg">${p.label}</span>`
+                    (p) => `<span class="tumbled-pill" data-rot="${p.rot}" style="--r:${p.rot}deg">${p.label}</span>`
                   ).join('')}
                 </div>
               </div>
@@ -70,8 +70,8 @@ export function renderAnalyticsSection() {
               <!-- Phase 2: Self-Drawing Yellow Latency Wave -->
               <div class="ref-phase-view" data-analytics-view="2">
                 <div class="ref-latency-chips">
-                  <span class="lat-chip lat-chip-dark">RBF SVM (Active)</span>
-                  <span class="lat-chip">9,316 Test Split</span>
+                  <span class="lat-chip lat-chip-dark">Calibrated RBF SVM</span>
+                  <span class="lat-chip">9,316 Held-Out Split</span>
                 </div>
                 <svg viewBox="0 0 360 155" class="ref-yellow-wave" aria-label="Single-frame CPU inference latency curve">
                   <line x1="12" y1="35" x2="348" y2="35" stroke="rgba(20,19,24,0.06)" />
@@ -110,12 +110,12 @@ export function renderAnalyticsSection() {
 
           <!-- RIGHT DATA CARD (5-Model GridSearchCV Benchmark: Yellow + Pink KPIs + Model Tabs + Self-Drawing Pink Chart) -->
           <div class="ref-data-card ref-data-right">
-            <h3 class="ref-card-heading">5-Model GridSearchCV Benchmark</h3>
+            <h3 class="ref-card-heading">5-Model GridSearchCV Comparison</h3>
 
             <div class="ref-opt-layout">
               <div class="ref-kpi-col">
                 <div class="ref-kpi-box ref-kpi-yellow">
-                  <span class="ref-kpi-title">Test Accuracy</span>
+                  <span class="ref-kpi-title">Held-Out Test Acc</span>
                   <strong class="ref-kpi-num" id="opt-acc-num">96.8%</strong>
                 </div>
                 <div class="ref-kpi-box ref-kpi-pink">

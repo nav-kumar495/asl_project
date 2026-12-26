@@ -939,17 +939,33 @@
 }
 
 .stmt-line {
-  display: block;
-  overflow: hidden;
-  padding: 0.04em 0.15em;
-}
-
-.stmt-line>span {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0 0.24em;
+  padding: 0.04em 0.15em;
+}
+
+.stmt-w-clip {
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.06em;
+}
+
+.stmt-w {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.stmt-badge-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  vertical-align: middle;
+  will-change: width, transform, opacity;
 }
 
 .inline-3d-sculpture {
@@ -957,6 +973,7 @@
   align-items: center;
   justify-content: center;
   vertical-align: middle;
+  flex-shrink: 0;
   margin: 0 0.12rem;
 }
 

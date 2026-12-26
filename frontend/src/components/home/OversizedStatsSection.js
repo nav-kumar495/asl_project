@@ -7,19 +7,30 @@ import {
 
 const DEMO_WORD = ['H', 'E', 'L', 'L', 'O'];
 
+function wrapWords(text) {
+  return text
+    .split(' ')
+    .map((w) => `<span class="stmt-w-clip"><span class="stmt-w">${w}</span></span>`)
+    .join(' ');
+}
+
 export function renderOversizedStatsSection() {
   return `
-    <!-- LARGE STATEMENT WITH INLINE 3D MICRO-SCULPTURES -->
-    <section class="ref-statement-section">
+    <!-- LARGE STATEMENT WITH SCROLL-SCRUBBED WORD REVEAL & POPPING INLINE 3D SCULPTURES -->
+    <section class="ref-statement-section" id="statement-section">
       <div class="container">
         <h2 class="ref-statement-heading">
-          <span class="stmt-line"><span>GestureText AI Converts Live</span></span>
+          <span class="stmt-line">${wrapWords('GestureText AI Converts Live')}</span>
           <span class="stmt-line">
-            <span>Hand Geometry Into ${renderInline3DHandBadge()} 63 Invariant</span>
+            ${wrapWords('Hand Geometry Into')}
+            <span class="stmt-badge-slot" id="stmt-badge-1">${renderInline3DHandBadge()}</span>
+            ${wrapWords('63 Invariant')}
           </span>
-          <span class="stmt-line"><span>Features, Achieving 99.44% Test</span></span>
+          <span class="stmt-line">${wrapWords('Features, Achieving 99.44% Test')}</span>
           <span class="stmt-line">
-            <span>Accuracy in ${renderInline3DSphereBadge()} Real-Time Speech</span>
+            ${wrapWords('Accuracy in')}
+            <span class="stmt-badge-slot" id="stmt-badge-2">${renderInline3DSphereBadge()}</span>
+            ${wrapWords('Real-Time Speech')}
           </span>
         </h2>
       </div>

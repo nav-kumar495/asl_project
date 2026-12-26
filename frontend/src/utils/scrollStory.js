@@ -294,47 +294,122 @@ export function initScrollStory({ onAnalyticsProgress } = {}) {
         hlTl.to(envIcon, { y: -14, rotate: 6, ease: 'none', duration: 0.6 }, 0.3);
       }
 
-      // 4. NUMBERED 01 / 02 / 03 CARDS (Matches 00:16.5–00:18.0)
+      // 4. PINNED NUMBERED 01 / 02 / 03 CARDS (Matches 00:16.3–00:18.2 of reference recording)
+      // Cards glide into their elevated-center pyramid while 3D sculptures bloom in sequence 01 -> 02 -> 03
       const numSection = document.querySelector('.ref-numbered-section');
       if (numSection) {
         const numCards = gsap.utils.toArray('.ref-num-outer');
-        const startY = [85, -18, 110];
-        const endY = [22, -28, 30];
+        const numTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: numSection,
+            start: 'top 20px',
+            end: '+=780',
+            pin: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+          },
+        });
+
+        const enterY = [110, 42, 145];
+        const settleY = [18, -32, 26];
+        const cardStarts = [0.0, 0.1, 0.2];
+        const artStarts = [0.22, 0.42, 0.62];
+
         numCards.forEach((card, i) => {
-          gsap.fromTo(
+          numTl.fromTo(
             card,
-            { y: startY[i] ?? 60, opacity: 0.35 },
+            { y: enterY[i] ?? 80, scale: 0.94, opacity: 0.25 },
             {
-              y: endY[i] ?? 0,
+              y: settleY[i] ?? 0,
+              scale: 1,
               opacity: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: numSection,
-                start: 'top 88%',
-                end: 'center 52%',
-                scrub: 0.65,
-              },
-            }
+              ease: 'power2.out',
+              duration: 0.42,
+            },
+            cardStarts[i] ?? 0
           );
+
           const art = card.querySelector('.ref-num-art');
           if (art) {
-            gsap.fromTo(
+            numTl.fromTo(
               art,
-              { y: 18, rotate: -10 },
+              { x: 44, y: 20, scale: 0.12, rotation: i === 1 ? -28 : 26, opacity: 0 },
               {
-                y: -14,
-                rotate: 8,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: numSection,
-                  start: 'top 85%',
-                  end: 'bottom 25%',
-                  scrub: 0.7,
-                },
-              }
+                x: 0,
+                y: 0,
+                scale: 1,
+                rotation: 0,
+                opacity: 1,
+                ease: 'back.out(1.6)',
+                duration: 0.32,
+              },
+              artStarts[i] ?? 0.3
+            );
+          }
+
+          const digits = card.querySelector('.ref-num-digits');
+          if (digits) {
+            numTl.fromTo(
+              digits,
+              { y: 24, opacity: 0.2 },
+              { y: 0, opacity: 1, ease: 'power2.out', duration: 0.28 },
+              (cardStarts[i] ?? 0) + 0.12
             );
           }
         });
+      }
+
+      // 5. PINNED 4-LINE STATEMENT: SCROLL-SCRUBBED WORD REVEAL & POPPING INLINE 3D BADGES (Matches 00:18.6–00:20.2)
+      const stmtSection = document.getElementById('statement-section');
+      if (stmtSection) {
+        const stmtWords = gsap.utils.toArray('#statement-section .stmt-w');
+        const badge1 = document.getElementById('stmt-badge-1');
+        const badge2 = document.getElementById('stmt-badge-2');
+
+        const stmtTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: stmtSection,
+            start: 'top 20px',
+            end: '+=920',
+            pin: true,
+            scrub: 0.55,
+            anticipatePin: 1,
+          },
+        });
+
+        // Progressive word-by-word baseline unmasking across all 4 lines
+        stmtWords.forEach((wordEl, idx) => {
+          const t = idx * 0.042;
+          stmtTl.fromTo(
+            wordEl,
+            { yPercent: 120, opacity: 0 },
+            { yPercent: 0, opacity: 1, ease: 'power2.out', duration: 0.16 },
+            t
+          );
+        });
+
+        // Inline 3D Badge 1 expands & parts words on Line 2 ('Into [diamond] 63')
+        if (badge1) {
+          stmtTl.fromTo(
+            badge1,
+            { width: 0, scale: 0, rotation: -36, opacity: 0 },
+            { width: '58px', scale: 1, rotation: 0, opacity: 1, ease: 'back.out(1.7)', duration: 0.18 },
+            0.29
+          );
+        }
+
+        // Inline 3D Badge 2 expands & parts words on Line 4 ('in [orb] Real-Time')
+        if (badge2) {
+          stmtTl.fromTo(
+            badge2,
+            { width: 0, scale: 0, rotation: 36, opacity: 0 },
+            { width: '56px', scale: 1, rotation: 0, opacity: 1, ease: 'back.out(1.7)', duration: 0.18 },
+            0.66
+          );
+        }
+
+        // Hold settled complete statement cleanly at the end of pin
+        stmtTl.to({}, { duration: 0.18 });
       }
 
       // 7. STAGGERED MASONRY OPPOSING PARALLAX (Matches 00:24.5)
@@ -402,24 +477,37 @@ export function initScrollStory({ onAnalyticsProgress } = {}) {
           }
         );
       }
+
+      // Mobile non-pinned scrubbed reveals for Numbered Cards & 4-Line Statement
+      gsap.utils.toArray('.ref-num-outer').forEach((card) => {
+        gsap.fromTo(
+          card,
+          { y: 40, opacity: 0.3 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: card, start: 'top 88%', end: 'top 52%', scrub: 0.5 },
+          }
+        );
+      });
+
+      gsap.fromTo(
+        '#statement-section .stmt-w',
+        { yPercent: 110, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          stagger: 0.04,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: '#statement-section', start: 'top 82%', end: 'center 48%', scrub: 0.5 },
+        }
+      );
     });
 
     // =========================================================================
     // SHARED REVEALS ACROSS ALL VIEWPORTS
     // =========================================================================
-    // Statement 4-line masked reveal + inline 3D micro-sculpture pop
-    gsap.from('.stmt-line > span', {
-      yPercent: 112,
-      opacity: 0,
-      duration: 0.78,
-      stagger: 0.09,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: '.ref-statement-section',
-        start: 'top 78%',
-        once: true,
-      },
-    });
 
     // Oversized Statistics (28 / 21 / 99.44%) — settles reliably via once: true
     gsap.utils.toArray('.ref-stat-row').forEach((row) => {
